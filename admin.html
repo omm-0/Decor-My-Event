@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | Decor My Event</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            dark: '#050810',
+                            purple: '#2e1065',
+                            gold: '#d97706',
+                            goldlight: '#fbbf24',
+                            rose: '#fff1f2',
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 50%, #0c0a09 100%);
+            min-height: 100vh;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .glass-card-light {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(217, 119, 6, 0.1) 0%, rgba(217, 119, 6, 0.05) 100%);
+            border: 1px solid rgba(217, 119, 6, 0.2);
+        }
+
+        .activity-item {
+            border-left: 3px solid #d97706;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(217, 119, 6, 0.5);
+            border-radius: 10px;
+        }
+
+        .tab-btn.active {
+            background: rgba(217, 119, 6, 0.2);
+            border-color: rgba(217, 119, 6, 0.5);
+            color: #fbbf24;
+        }
+    </style>
+</head>
+
+<body class="text-gray-200 font-sans antialiased">
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="glass-card rounded-3xl p-8 md:p-12 max-w-md w-full text-center animate-[scaleIn_0.3s_ease-out]">
+            <div
+                class="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-br from-brand-gold to-yellow-500 flex items-center justify-center shadow-xl shadow-brand-gold/20">
+                <i class="fa-solid fa-shield-halved text-3xl text-white"></i>
+            </div>
+            <h2 class="font-serif text-3xl font-bold text-white mb-2">Admin Access</h2>
+            <p class="text-gray-400 mb-8 text-sm">Enter the passkey to access the dashboard</p>
+
+            <form id="login-form" class="space-y-4">
+                <input type="password" id="passkey-input"
+                    class="w-full bg-white/10 border border-white/20 rounded-xl px-5 py-4 text-white placeholder-gray-500 focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/20 text-center text-lg tracking-widest"
+                    placeholder="Enter Passkey">
+                <p id="login-error" class="text-red-400 text-sm hidden">Invalid passkey. Please try again.</p>
+                <button type="submit"
+                    class="w-full bg-gradient-to-r from-brand-gold to-yellow-500 text-white font-bold py-4 rounded-xl hover:shadow-lg hover:shadow-brand-gold/30 transition-all hover:-translate-y-1">
+                    <i class="fa-solid fa-unlock mr-2"></i> Access Dashboard
+                </button>
+            </form>
+
+            <a href="index.html" class="block mt-6 text-gray-500 hover:text-brand-gold text-sm transition-colors">
+                <i class="fa-solid fa-arrow-left mr-1"></i> Back to Website
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Dashboard (Hidden until login) -->
+    <div id="dashboard" class="hidden">
+        <!-- Header -->
+        <header class="glass-card sticky top-0 z-40 border-b border-white/10">
+            <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-wand-magic-sparkles text-brand-gold text-xl"></i>
+                    <span class="font-serif text-xl font-bold text-white">Decor My <span
+                            class="text-brand-gold">Event</span></span>
+                    <span
+                        class="ml-3 px-3 py-1 bg-brand-gold/20 text-brand-gold text-xs font-bold rounded-full uppercase tracking-wider">Admin</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <a href="index.html" class="text-gray-400 hover:text-white text-sm transition-colors">
+                        <i class="fa-solid fa-globe mr-1"></i> View Site
+                    </a>
+                    <button onclick="logout()" class="text-gray-400 hover:text-red-400 text-sm transition-colors">
+                        <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-7xl mx-auto px-4 py-8">
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div class="stat-card rounded-2xl p-6">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-brand-gold/20 flex items-center justify-center">
+                            <i class="fa-solid fa-store text-brand-gold text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-gray-400 text-xs uppercase tracking-wider">Vendors</p>
+                            <p id="stat-vendors" class="text-2xl font-bold text-white">0</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card rounded-2xl p-6">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-green-500/20 flex items-center justify-center">
+                            <i class="fa-solid fa-envelope-open-text text-green-400 text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-gray-400 text-xs uppercase tracking-wider">Inquiries</p>
+                            <p id="stat-inquiries" class="text-2xl font-bold text-white">0</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card rounded-2xl p-6">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-blue-500/20 flex items-center justify-center">
+                            <i class="fa-solid fa-bell text-blue-400 text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-gray-400 text-xs uppercase tracking-wider">New Today</p>
+                            <p id="stat-new" class="text-2xl font-bold text-white">0</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card rounded-2xl p-6">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-purple-500/20 flex items-center justify-center">
+                            <i class="fa-solid fa-chart-line text-purple-400 text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-gray-400 text-xs uppercase tracking-wider">Activities</p>
+                            <p id="stat-activities" class="text-2xl font-bold text-white">0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex gap-2 mb-6 overflow-x-auto pb-2">
+                <button onclick="switchTab('activities')"
+                    class="tab-btn active flex items-center gap-2 px-5 py-3 rounded-xl border border-white/10 text-sm font-medium transition-all whitespace-nowrap"
+                    data-tab="activities">
+                    <i class="fa-solid fa-clock-rotate-left"></i> Activity Feed
+                </button>
+                <button onclick="switchTab('inquiries')"
+                    class="tab-btn flex items-center gap-2 px-5 py-3 rounded-xl border border-white/10 text-sm font-medium transition-all whitespace-nowrap"
+                    data-tab="inquiries">
+                    <i class="fa-solid fa-inbox"></i> Inquiries
+                </button>
+                <button onclick="switchTab('vendors')"
+                    class="tab-btn flex items-center gap-2 px-5 py-3 rounded-xl border border-white/10 text-sm font-medium transition-all whitespace-nowrap"
+                    data-tab="vendors">
+                    <i class="fa-solid fa-users"></i> Vendors
+                </button>
+            </div>
+
+            <!-- Content Panels -->
+            <div class="glass-card rounded-3xl overflow-hidden">
+
+                <!-- Activities Panel -->
+                <div id="panel-activities" class="panel p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-clock-rotate-left text-brand-gold"></i> Recent Activities
+                        </h3>
+                        <button onclick="loadActivities()" class="text-brand-gold hover:text-yellow-400 text-sm">
+                            <i class="fa-solid fa-refresh mr-1"></i> Refresh
+                        </button>
+                    </div>
+                    <div id="activities-list" class="space-y-3 max-h-[600px] overflow-y-auto pr-2">
+                        <!-- Activities loaded here -->
+                    </div>
+                </div>
+
+                <!-- Inquiries Panel -->
+                <div id="panel-inquiries" class="panel hidden p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-inbox text-green-400"></i> Contact Inquiries
+                        </h3>
+                    </div>
+                    <div id="inquiries-list" class="space-y-4 max-h-[600px] overflow-y-auto pr-2">
+                        <!-- Inquiries loaded here -->
+                    </div>
+                </div>
+
+                <!-- Vendors Panel -->
+                <div id="panel-vendors" class="panel hidden p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-users text-purple-400"></i> Manage Vendors
+                        </h3>
+                        <button onclick="showAddVendorModal()"
+                            class="bg-brand-gold text-white px-4 py-2 rounded-xl text-sm font-bold hover:bg-yellow-500 transition-all">
+                            <i class="fa-solid fa-plus mr-1"></i> Add Vendor
+                        </button>
+                    </div>
+                    <div id="vendors-list"
+                        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-h-[600px] overflow-y-auto pr-2">
+                        <!-- Vendors loaded here -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add/Edit Vendor Modal -->
+    <div id="vendor-modal"
+        class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="glass-card rounded-3xl p-8 max-w-lg w-full max-h-[90vh] overflow-y-auto">
+            <h2 id="vendor-modal-title" class="font-serif text-2xl font-bold text-white mb-6">Add New Vendor</h2>
+            <form id="vendor-form" class="space-y-4">
+                <input type="hidden" id="vendor-id">
+                <div>
+                    <label class="block text-gray-400 text-xs font-bold mb-2 uppercase tracking-wide">Vendor
+                        Name</label>
+                    <input type="text" id="vendor-name" required
+                        class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-brand-gold">
+                </div>
+                <div>
+                    <label class="block text-gray-400 text-xs font-bold mb-2 uppercase tracking-wide">Address</label>
+                    <input type="text" id="vendor-address" required
+                        class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-brand-gold">
+                </div>
+                <div>
+                    <label class="block text-gray-400 text-xs font-bold mb-2 uppercase tracking-wide">Specialty</label>
+                    <input type="text" id="vendor-specialty" placeholder="e.g., Luxury Weddings"
+                        class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-brand-gold">
+                </div>
+                <div>
+                    <label class="block text-gray-400 text-xs font-bold mb-2 uppercase tracking-wide">Profile Image
+                        Filename</label>
+                    <input type="text" id="vendor-profileImg" placeholder="vendor_profile.jpeg"
+                        class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-brand-gold">
+                </div>
+                <div>
+                    <label class="block text-gray-400 text-xs font-bold mb-2 uppercase tracking-wide">Gallery Images
+                        (comma separated filenames)</label>
+                    <input type="text" id="vendor-gallery" placeholder="img1.jpeg, img2.jpeg, img3.jpeg"
+                        class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-brand-gold">
+                </div>
+                <div class="flex items-center gap-3">
+                    <input type="checkbox" id="vendor-active" checked class="w-5 h-5 rounded accent-brand-gold">
+                    <label for="vendor-active" class="text-gray-300">Active (visible on website)</label>
+                </div>
+                <div class="flex gap-3 pt-4">
+                    <button type="submit"
+                        class="flex-1 bg-brand-gold text-white font-bold py-3 rounded-xl hover:bg-yellow-500 transition-all">
+                        Save Vendor
+                    </button>
+                    <button type="button" onclick="closeVendorModal()"
+                        class="px-6 py-3 border border-white/20 rounded-xl text-gray-400 hover:text-white transition-all">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Check if already logged in
+        async function checkAuth() {
+            try {
+                const res = await fetch('/api/admin/check');
+                const data = await res.json();
+                if (data.isAdmin) {
+                    showDashboard();
+                }
+            } catch (e) {
+                console.log('Auth check failed');
+            }
+        }
+
+        // Login handler
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const passkey = document.getElementById('passkey-input').value;
+
+            try {
+                const res = await fetch('/api/admin/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ passkey })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    showDashboard();
+                } else {
+                    document.getElementById('login-error').classList.remove('hidden');
+                    document.getElementById('passkey-input').value = '';
+                }
+            } catch (e) {
+                alert('Login failed. Please try again.');
+            }
+        });
+
+        function showDashboard() {
+            document.getElementById('login-modal').classList.add('hidden');
+            document.getElementById('dashboard').classList.remove('hidden');
+            loadStats();
+            loadActivities();
+        }
+
+        async function logout() {
+            await fetch('/api/admin/logout', { method: 'POST' });
+            location.reload();
+        }
+
+        // Tab switching
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+
+            document.querySelectorAll('.panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`panel-${tab}`).classList.remove('hidden');
+
+            if (tab === 'activities') loadActivities();
+            if (tab === 'inquiries') loadInquiries();
+            if (tab === 'vendors') loadVendors();
+        }
+
+        // Load Stats
+        async function loadStats() {
+            try {
+                const res = await fetch('/api/stats');
+                const data = await res.json();
+                document.getElementById('stat-vendors').textContent = data.totalVendors;
+                document.getElementById('stat-inquiries').textContent = data.totalInquiries;
+                document.getElementById('stat-new').textContent = data.newInquiries;
+                document.getElementById('stat-activities').textContent = data.todayActivities;
+            } catch (e) {
+                console.error('Failed to load stats');
+            }
+        }
+
+        // Load Activities
+        async function loadActivities() {
+            try {
+                const res = await fetch('/api/activities');
+                const data = await res.json();
+                const list = document.getElementById('activities-list');
+
+                if (data.activities.length === 0) {
+                    list.innerHTML = '<p class="text-gray-500 text-center py-8">No activities yet</p>';
+                    return;
+                }
+
+                list.innerHTML = data.activities.slice(0, 50).map(a => {
+                    const time = new Date(a.timestamp).toLocaleString();
+                    const icon = getActivityIcon(a.type);
+                    return `
+                        <div class="activity-item glass-card-light rounded-xl p-4 pl-6">
+                            <div class="flex items-start gap-3">
+                                <div class="w-10 h-10 rounded-lg bg-brand-gold/20 flex items-center justify-center shrink-0">
+                                    <i class="${icon} text-brand-gold"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-white font-medium">${a.description}</p>
+                                    <p class="text-gray-500 text-xs mt-1">${time}</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (e) {
+                console.error('Failed to load activities');
+            }
+        }
+
+        function getActivityIcon(type) {
+            const icons = {
+                'admin_login': 'fa-solid fa-user-shield',
+                'inquiry_received': 'fa-solid fa-envelope',
+                'vendor_added': 'fa-solid fa-user-plus',
+                'vendor_updated': 'fa-solid fa-user-pen',
+                'vendor_deleted': 'fa-solid fa-user-minus',
+                'vendor_view': 'fa-solid fa-eye',
+                'hire_click': 'fa-solid fa-handshake',
+                'page_visit': 'fa-solid fa-globe'
+            };
+            return icons[type] || 'fa-solid fa-circle-info';
+        }
+
+        // Load Inquiries
+        async function loadInquiries() {
+            try {
+                const res = await fetch('/api/inquiries');
+                const data = await res.json();
+                const list = document.getElementById('inquiries-list');
+
+                if (data.inquiries.length === 0) {
+                    list.innerHTML = '<p class="text-gray-500 text-center py-8">No inquiries yet</p>';
+                    return;
+                }
+
+                list.innerHTML = data.inquiries.map(inq => {
+                    const time = new Date(inq.createdAt).toLocaleString();
+                    const statusColor = inq.status === 'new' ? 'bg-green-500' : 'bg-gray-500';
+                    return `
+                        <div class="glass-card-light rounded-2xl p-5">
+                            <div class="flex items-start justify-between mb-3">
+                                <div>
+                                    <h4 class="text-white font-bold text-lg">${inq.name || 'Anonymous'}</h4>
+                                    <p class="text-gray-400 text-sm">${inq.phone || 'No phone'}</p>
+                                </div>
+                                <span class="${statusColor} px-3 py-1 rounded-full text-xs font-bold uppercase">${inq.status}</span>
+                            </div>
+                            <p class="text-brand-gold text-sm font-medium mb-2"><i class="fa-solid fa-tag mr-1"></i> ${inq.type || 'General'}</p>
+                            <p class="text-gray-300 text-sm mb-3">${inq.message || 'No message'}</p>
+                            <div class="flex items-center justify-between">
+                                <p class="text-gray-500 text-xs">${time}</p>
+                                <div class="flex gap-2">
+                                    <button onclick="markInquiry('${inq.id}', 'contacted')" class="text-blue-400 hover:text-blue-300 text-xs">
+                                        <i class="fa-solid fa-check mr-1"></i> Mark Contacted
+                                    </button>
+                                    <button onclick="deleteInquiry('${inq.id}')" class="text-red-400 hover:text-red-300 text-xs">
+                                        <i class="fa-solid fa-trash mr-1"></i> Delete
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (e) {
+                console.error('Failed to load inquiries');
+            }
+        }
+
+        async function markInquiry(id, status) {
+            await fetch(`/api/inquiries/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status })
+            });
+            loadInquiries();
+            loadStats();
+        }
+
+        async function deleteInquiry(id) {
+            if (!confirm('Delete this inquiry?')) return;
+            await fetch(`/api/inquiries/${id}`, { method: 'DELETE' });
+            loadInquiries();
+            loadStats();
+        }
+
+        // Load Vendors
+        async function loadVendors() {
+            try {
+                const res = await fetch('/api/vendors/all');
+                const data = await res.json();
+                const list = document.getElementById('vendors-list');
+
+                list.innerHTML = data.vendors.map(v => `
+                    <div class="glass-card-light rounded-2xl p-5">
+                        <div class="flex items-center gap-4 mb-4">
+                            <img src="${v.profileImg}" alt="${v.name}" 
+                                class="w-16 h-16 rounded-xl object-cover bg-gray-700"
+                                onerror="this.src='https://via.placeholder.com/64?text=V'">
+                            <div class="flex-1 min-w-0">
+                                <h4 class="text-white font-bold truncate">${v.name}</h4>
+                                <p class="text-gray-400 text-sm truncate">${v.specialty || 'General'}</p>
+                            </div>
+                            <span class="${v.isActive !== false ? 'bg-green-500' : 'bg-gray-500'} w-3 h-3 rounded-full"></span>
+                        </div>
+                        <p class="text-gray-400 text-xs mb-4 truncate"><i class="fa-solid fa-location-dot mr-1"></i> ${v.address}</p>
+                        <div class="flex gap-2">
+                            <button onclick="editVendor('${v.id}')" class="flex-1 bg-white/10 text-white py-2 rounded-lg text-sm hover:bg-white/20 transition-all">
+                                <i class="fa-solid fa-pen mr-1"></i> Edit
+                            </button>
+                            <button onclick="deleteVendor('${v.id}')" class="px-4 py-2 bg-red-500/20 text-red-400 rounded-lg text-sm hover:bg-red-500/30 transition-all">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                console.error('Failed to load vendors');
+            }
+        }
+
+        // Vendor Modal
+        let allVendors = [];
+
+        function showAddVendorModal() {
+            document.getElementById('vendor-modal-title').textContent = 'Add New Vendor';
+            document.getElementById('vendor-form').reset();
+            document.getElementById('vendor-id').value = '';
+            document.getElementById('vendor-modal').classList.remove('hidden');
+            document.getElementById('vendor-modal').classList.add('flex');
+        }
+
+        async function editVendor(id) {
+            try {
+                const res = await fetch(`/api/vendors/${id}`);
+                const vendor = await res.json();
+
+                document.getElementById('vendor-modal-title').textContent = 'Edit Vendor';
+                document.getElementById('vendor-id').value = vendor.id;
+                document.getElementById('vendor-name').value = vendor.name || '';
+                document.getElementById('vendor-address').value = vendor.address || '';
+                document.getElementById('vendor-specialty').value = vendor.specialty || '';
+                document.getElementById('vendor-profileImg').value = vendor.profileImg || '';
+                document.getElementById('vendor-gallery').value = (vendor.gallery || []).join(', ');
+                document.getElementById('vendor-active').checked = vendor.isActive !== false;
+
+                document.getElementById('vendor-modal').classList.remove('hidden');
+                document.getElementById('vendor-modal').classList.add('flex');
+            } catch (e) {
+                alert('Failed to load vendor');
+            }
+        }
+
+        function closeVendorModal() {
+            document.getElementById('vendor-modal').classList.add('hidden');
+            document.getElementById('vendor-modal').classList.remove('flex');
+        }
+
+        document.getElementById('vendor-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const id = document.getElementById('vendor-id').value;
+            const vendorData = {
+                name: document.getElementById('vendor-name').value,
+                address: document.getElementById('vendor-address').value,
+                specialty: document.getElementById('vendor-specialty').value,
+                profileImg: document.getElementById('vendor-profileImg').value,
+                gallery: document.getElementById('vendor-gallery').value.split(',').map(s => s.trim()).filter(s => s),
+                isActive: document.getElementById('vendor-active').checked
+            };
+
+            try {
+                if (id) {
+                    await fetch(`/api/vendors/${id}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(vendorData)
+                    });
+                } else {
+                    await fetch('/api/vendors', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(vendorData)
+                    });
+                }
+                closeVendorModal();
+                loadVendors();
+                loadStats();
+            } catch (e) {
+                alert('Failed to save vendor');
+            }
+        });
+
+        async function deleteVendor(id) {
+            if (!confirm('Delete this vendor? This cannot be undone.')) return;
+            await fetch(`/api/vendors/${id}`, { method: 'DELETE' });
+            loadVendors();
+            loadStats();
+        }
+
+        // Initialize
+        checkAuth();
+    </script>
+
+    <style>
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+    </style>
+</body>
+
+</html>

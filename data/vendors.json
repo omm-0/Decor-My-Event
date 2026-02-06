@@ -1,0 +1,76 @@
+{
+  "vendors": [
+    {
+      "id": "vendor1",
+      "name": "Manku Events",
+      "address": "Plot 42, Civil Lines, Satna, MP",
+      "specialty": "Luxury Specialists",
+      "rating": 4.8,
+      "profileImg": "vendor1_profile.jpeg",
+      "gallery": [
+        "decor1_1.jpeg",
+        "decor1_2.jpeg",
+        "decor1_3.jpeg",
+        "decor1_4.jpeg"
+      ],
+      "isActive": true
+    },
+    {
+      "id": "vendor2",
+      "name": "Akhilesh Flowers Decoration",
+      "address": "Main Rewa Road, Near City Mall, Satna",
+      "specialty": "Wedding Craft",
+      "rating": 4.8,
+      "profileImg": "vendor2_profile.jpeg",
+      "gallery": [
+        "decor2_1.jpeg",
+        "decor2_2.jpeg",
+        "decor2_3.jpeg"
+      ],
+      "isActive": true
+    },
+    {
+      "id": "vendor3",
+      "name": "Shree Ram Events",
+      "address": "Ganesh Chowk, Market Area, Satna, MP",
+      "specialty": "Floral Art",
+      "rating": 4.8,
+      "profileImg": "vendor3_profile.jpeg",
+      "gallery": [
+        "decor3_1.jpeg",
+        "decor3_2.jpeg",
+        "decor3_3.jpeg"
+      ],
+      "isActive": true
+    },
+    {
+      "id": "vendor4",
+      "name": "Sparkle Events",
+      "address": "Panna Road, Opposite Reliance Mall, Satna",
+      "specialty": "Party Planning",
+      "rating": 4.8,
+      "profileImg": "vendor4_profile.jpeg",
+      "gallery": [
+        "decor4_1.jpeg",
+        "decor4_2.jpeg",
+        "decor4_3.jpeg",
+        "decor4_4.jpeg"
+      ],
+      "isActive": true
+    },
+    {
+      "id": "vendor5",
+      "name": "Sunil Decorators",
+      "address": "Sector 4, Sherganj, Satna, MP",
+      "specialty": "Royal Themes",
+      "rating": 4.8,
+      "profileImg": "vendor5_profile.jpeg",
+      "gallery": [
+        "decor5_1.jpeg",
+        "decor5_2.jpeg",
+        "decor5_3.jpeg"
+      ],
+      "isActive": true
+    }
+  ]
+}

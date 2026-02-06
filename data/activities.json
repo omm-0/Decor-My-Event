@@ -1,0 +1,13 @@
+{
+  "activities": [
+    {
+      "id": "1770395677167",
+      "type": "admin_login",
+      "description": "Admin logged in",
+      "details": {
+        "ip": "::ffff:127.0.0.1"
+      },
+      "timestamp": "2026-02-06T16:34:37.167Z"
+    }
+  ]
+}
