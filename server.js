@@ -3,6 +3,7 @@ const session = require('express-session');
 const cors = require('cors');
 const fs = require('fs');
 const path = require('path');
+const multer = require('multer');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -21,8 +22,41 @@ app.use(session({
     cookie: { secure: false, maxAge: 24 * 60 * 60 * 1000 } // 24 hours
 }));
 
+// Multer configuration for image uploads
+const storage = multer.diskStorage({
+    destination: function (req, file, cb) {
+        const uploadType = req.path.includes('profile') ? 'profiles' : 'gallery';
+        const dir = path.join(__dirname, 'uploads', 'vendors', uploadType);
+        if (!fs.existsSync(dir)) {
+            fs.mkdirSync(dir, { recursive: true });
+        }
+        cb(null, dir);
+    },
+    filename: function (req, file, cb) {
+        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+        const ext = path.extname(file.originalname);
+        cb(null, 'vendor-' + uniqueSuffix + ext);
+    }
+});
+
+const fileFilter = (req, file, cb) => {
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+    if (allowedTypes.includes(file.mimetype)) {
+        cb(null, true);
+    } else {
+        cb(new Error('Invalid file type. Only JPEG, PNG, and WebP are allowed.'), false);
+    }
+};
+
+const upload = multer({
+    storage: storage,
+    fileFilter: fileFilter,
+    limits: { fileSize: 5 * 1024 * 1024 } // 5MB limit
+});
+
 // Serve static files
 app.use(express.static(path.join(__dirname)));
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Data directory
 const dataDir = path.join(__dirname, 'data');
@@ -116,6 +150,11 @@ function initDataFiles() {
     // Initialize activities
     if (!readData('activities.json')) {
         writeData('activities.json', { activities: [] });
+    }
+
+    // Initialize chats
+    if (!readData('chats.json')) {
+        writeData('chats.json', { chats: [] });
     }
 }
 
@@ -232,6 +271,32 @@ app.delete('/api/vendors/:id', requireAdmin, (req, res) => {
     }
 });
 
+// Image Upload APIs
+app.post('/api/upload/profile', requireAdmin, upload.single('image'), (req, res) => {
+    if (!req.file) {
+        return res.status(400).json({ success: false, message: 'No file uploaded' });
+    }
+    logActivity('image_upload', 'Profile image uploaded', { filename: req.file.filename });
+    res.json({
+        success: true,
+        filename: `uploads/vendors/profiles/${req.file.filename}`,
+        message: 'Image uploaded successfully'
+    });
+});
+
+app.post('/api/upload/gallery', requireAdmin, upload.array('images', 10), (req, res) => {
+    if (!req.files || req.files.length === 0) {
+        return res.status(400).json({ success: false, message: 'No files uploaded' });
+    }
+    const filenames = req.files.map(file => `uploads/vendors/gallery/${file.filename}`);
+    logActivity('image_upload', `${req.files.length} gallery images uploaded`, { count: req.files.length });
+    res.json({
+        success: true,
+        filenames: filenames,
+        message: `${req.files.length} images uploaded successfully`
+    });
+});
+
 // Inquiries API
 app.post('/api/inquiries', (req, res) => {
     const data = readData('inquiries.json') || { inquiries: [] };
@@ -243,10 +308,10 @@ app.post('/api/inquiries', (req, res) => {
     };
     data.inquiries.unshift(inquiry);
     writeData('inquiries.json', data);
-    logActivity('inquiry_received', `New inquiry from ${req.body.name}`, { 
-        name: req.body.name, 
+    logActivity('inquiry_received', `New inquiry from ${req.body.name}`, {
+        name: req.body.name,
         phone: req.body.phone,
-        type: req.body.type 
+        type: req.body.type
     });
     res.json({ success: true, message: 'Inquiry submitted successfully!' });
 });
@@ -297,13 +362,13 @@ app.get('/api/stats', requireAdmin, (req, res) => {
     const vendors = readData('vendors.json') || { vendors: [] };
     const inquiries = readData('inquiries.json') || { inquiries: [] };
     const activities = readData('activities.json') || { activities: [] };
-    
+
     const today = new Date().toISOString().split('T')[0];
-    const todayActivities = activities.activities.filter(a => 
+    const todayActivities = activities.activities.filter(a =>
         a.timestamp.startsWith(today)
     );
     const newInquiries = inquiries.inquiries.filter(i => i.status === 'new');
-    
+
     res.json({
         totalVendors: vendors.vendors.length,
         activeVendors: vendors.vendors.filter(v => v.isActive !== false).length,
@@ -312,6 +377,104 @@ app.get('/api/stats', requireAdmin, (req, res) => {
         todayActivities: todayActivities.length,
         recentActivities: activities.activities.slice(0, 20)
     });
+});
+
+// Chat APIs
+app.post('/api/chats', (req, res) => {
+    const data = readData('chats.json') || { chats: [] };
+    const newChat = {
+        id: 'chat_' + Date.now(),
+        vendorId: req.body.vendorId,
+        vendorName: req.body.vendorName,
+        customerName: req.body.customerName,
+        customerPhone: req.body.customerPhone,
+        messages: [
+            {
+                id: 'msg_' + Date.now(),
+                sender: 'customer',
+                text: req.body.initialMessage || 'Hi! I\'m interested in your services.',
+                timestamp: new Date().toISOString()
+            }
+        ],
+        status: 'active',
+        createdAt: new Date().toISOString(),
+        lastMessageAt: new Date().toISOString()
+    };
+    data.chats.unshift(newChat);
+    writeData('chats.json', data);
+    logActivity('chat_started', `New chat started with ${req.body.vendorName}`, {
+        chatId: newChat.id,
+        customer: req.body.customerName
+    });
+    res.json({ success: true, chat: newChat });
+});
+
+app.get('/api/chats/vendor/:vendorId', (req, res) => {
+    const data = readData('chats.json') || { chats: [] };
+    const vendorChats = data.chats.filter(c => c.vendorId === req.params.vendorId);
+    res.json({ chats: vendorChats });
+});
+
+app.get('/api/chats/all', requireAdmin, (req, res) => {
+    const data = readData('chats.json') || { chats: [] };
+    res.json(data);
+});
+
+app.get('/api/chats/:id', (req, res) => {
+    const data = readData('chats.json') || { chats: [] };
+    const chat = data.chats.find(c => c.id === req.params.id);
+    if (chat) {
+        res.json({ success: true, chat });
+    } else {
+        res.status(404).json({ success: false, message: 'Chat not found' });
+    }
+});
+
+app.post('/api/chats/:id/message', (req, res) => {
+    const data = readData('chats.json') || { chats: [] };
+    const chatIndex = data.chats.findIndex(c => c.id === req.params.id);
+
+    if (chatIndex === -1) {
+        return res.status(404).json({ success: false, message: 'Chat not found' });
+    }
+
+    const newMessage = {
+        id: 'msg_' + Date.now(),
+        sender: req.body.sender || 'customer',
+        text: req.body.text,
+        timestamp: new Date().toISOString()
+    };
+
+    data.chats[chatIndex].messages.push(newMessage);
+    data.chats[chatIndex].lastMessageAt = new Date().toISOString();
+    writeData('chats.json', data);
+
+    res.json({ success: true, message: newMessage });
+});
+
+app.put('/api/chats/:id/status', requireAdmin, (req, res) => {
+    const data = readData('chats.json') || { chats: [] };
+    const chatIndex = data.chats.findIndex(c => c.id === req.params.id);
+
+    if (chatIndex !== -1) {
+        data.chats[chatIndex].status = req.body.status;
+        writeData('chats.json', data);
+        res.json({ success: true });
+    } else {
+        res.status(404).json({ success: false, message: 'Chat not found' });
+    }
+});
+
+app.delete('/api/chats/:id', requireAdmin, (req, res) => {
+    const data = readData('chats.json') || { chats: [] };
+    const index = data.chats.findIndex(c => c.id === req.params.id);
+    if (index !== -1) {
+        data.chats.splice(index, 1);
+        writeData('chats.json', data);
+        res.json({ success: true });
+    } else {
+        res.status(404).json({ success: false, message: 'Chat not found' });
+    }
 });
 
 // Start server
