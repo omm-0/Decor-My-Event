@@ -843,7 +843,13 @@
         });
     }, { threshold: 0.1 });
     revealElements.forEach(el => revealObserver.observe(el));
+
+    // Track page visit
+    trackActivity('page_visit', 'Visited home page');
 </script>
+
+<!-- AI Chatbot -->
+<script src="chatbot.js"></script>
 </body>
 
 </html>
